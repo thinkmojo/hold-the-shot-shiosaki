@@ -4,7 +4,7 @@
 
 Choose a 1946 black-and-white press camera, a 1976 Super 8 camera aboard a drifting launch, or a 1986 servo-zoom tape camera. Hold a subject in frame for coverage points and mark the instant a story changes. A shot of the deckhand's signal reaches the bridge and changes the ferry's course. The original simulation also drives your replay.
 
-[Play the station](https://hold-the-shot-shiosaki.seblhomme.chatgpt.site/) · [Play on GitHub Pages](https://thinkmojo.github.io/hold-the-shot-shiosaki/) · [Download builds, editable Blender models and recordings](https://github.com/thinkmojo/hold-the-shot-shiosaki/releases/latest)
+[Play the station](https://hold-the-shot-shiosaki.seblhomme.chatgpt.site/) · [Play on GitHub Pages](https://thinkmojo.github.io/hold-the-shot-shiosaki/) · [Station and darkroom source](https://github.com/thinkmojo/hold-the-shot-shiosaki/tree/gh-pages) · [Download builds, editable Blender models and recordings](https://github.com/thinkmojo/hold-the-shot-shiosaki/releases/latest)
 
 ## Ways into the incident
 

@@ -28,6 +28,8 @@ The downloadable web ZIP completed a full touch-mode game and restored its saved
 
 The optional authoring package was imported into a clean checkout of the original release tag with Unity's package importer. The updated editor rendered all five expected gate photographs and wrote the complete 27-camera array. To repeat the check in an editor batch process, set `SHIOSAKI_PREVIEW_CHECK` to an output folder, optionally set `SHIOSAKI_CAMERA_ARRAY` to a second folder, then run `-executeMethod HarborPreviewCheck.Run` with graphics enabled. The check exits once all images are ready. [Camera array, method and measured results](Camera-array.md)
 
+The final public source also rebuilt as an Apple Silicon app from a second fresh clone after the editor tools were added. Running its ordinary graphics player passed the historical prints, both ferry routes, moving launch, lens turret and all three editor commissions. The published lightweight 1946 prototype recorded a complete 30-second touch-operated camera track and reproduced its coverage after a browser reload. The public calibrated-camera ZIP was reopened in Blender with all 27 source photographs packed and 26,627 editable points, then rendered from its first held-out camera.
+
 ## Growing this into a larger iOS game
 
 1. Profile a full shift on the oldest phone you intend to support. Measure frame delivery during the crane collapse, memory while developing a loop, temperature and battery drain. Tune render scale, reflection rate and the survey point budget against those measurements.
