@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hold the Shot — Shiosaki Harbor</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<main class="desk">
+  <header class="masthead"><div class="identity"><span class="sbc">SBC</span><span lang="ja">塩崎放送</span><i></i><span>Field camera desk</span></div><button id="sound" aria-pressed="true" type="button">Sound on</button></header>
+  <div class="workbench">
+    <section class="monitor" aria-label="Camera monitor and lens controls">
+      <div class="monitorline"><span><b id="lamp"></b><span id="status">Standby</span></span><span id="clock">00:00 / 00:30</span></div>
+      <div class="picture" id="picture" tabindex="0" aria-label="Viewfinder. Drag to pan, use arrow keys to aim, plus or minus to zoom, and space to roll or pause.">
+        <canvas id="screen" width="800" height="600" aria-label="View across Shiosaki Harbor"></canvas>
+        <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i><span>+</span></div>
+        <div class="view-label"><span id="framecode">SBC · CH 08</span><span id="lenslabel">165 mm</span></div>
+        <div id="paused" hidden>Paused</div>
+      </div>
+      <div class="lensbar">
+        <label for="zoom">Lens <output id="zoomread">165 mm</output></label>
+        <div class="lenscontrols"><button id="out" aria-label="Zoom out" type="button">−</button><input id="zoom" type="range" min="1" max="4.2" step=".05" value="1.5" aria-label="Lens zoom"><button id="in" aria-label="Zoom in" type="button">+</button></div>
+      </div>
+      <p class="keys">Drag the scene or use arrow keys to pan. Scroll or use + / − to zoom.</p>
+    </section>
+    <section class="brief" aria-label="Assignment">
+      <p class="location">Shiosaki Harbor <span lang="ja">塩崎港</span></p>
+      <h1>Hold the Shot<span>.</span></h1>
+      <p class="standfirst" id="briefing">Two creatures are approaching the west quay. You have thirty seconds to film what happens.</p>
+      <fieldset id="eras"><legend>Camera assignment</legend><div class="era-grid">
+        <button type="button" data-era="1946" aria-pressed="false"><strong>1946</strong><span>16 mm newsreel</span></button>
+        <button type="button" data-era="1986" aria-pressed="true"><strong>1986</strong><span>Live television</span></button>
+      </div></fieldset>
+      <p id="erainfo">Powered zoom. The producer is on your earpiece.</p>
+      <div class="actions"><button id="record" class="primary" type="button" disabled>Loading camera…</button><button id="sample" type="button" disabled>Watch sample</button></div>
+      <button id="review" type="button" hidden>Replay your last take</button>
+      <div class="assignment">
+        <div class="scoreline"><span id="sheetTitle">Shot list</span><span id="score">0 pts</span></div>
+        <ol id="shots"><li>The breach</li><li>First contact</li><li>The falling crane</li></ol>
+        <p id="cue" role="status" aria-live="polite">Hold a clear shot to earn coverage. Each newsworthy moment adds 100 points.</p>
+      </div>
+    </section>
+  </div>
+  <footer><span>Shiosaki Broadcasting Company</span><span id="footerline">Field transmission · 3.0 km from harbor</span></footer>
+  <noscript>This camera demo needs JavaScript enabled in your browser.</noscript>
+</main>
+<script>/* BUNDLE */</script>
+</body></html>

@@ -1,0 +1,19 @@
+resource_key	seconds	loop	japanese_radio	english_subtitle
+HarborNight	24.000	1		
+StationTheme	24.000	1		
+BellbackCall	4.080	0		
+CalfReply	2.390	0		
+FerryHorn	2.820	0		
+GullsLift	2.330	0		
+CraneImpact	4.120	0		
+MarkGood	0.610	0		
+MarkNeutral	0.240	0		
+RainFront	24.000	1		
+FogBell	3.460	0		
+RadioWest	1.519	0	西の岸壁を見て。	Watch the west quay.
+RadioFerry	1.000	0	フェリーを追って。	Follow the ferry.
+RadioEast	2.455	0	東だ。海面の上。	Look east. Above the water.
+RadioPair	2.062	0	二頭とも、同じ画角で。	Get both in the same frame.
+RadioCrane	2.283	0	クレーン、そのまま。	Hold on the crane.
+RadioReply	2.291	0	返事が来る。聞いて。	Listen for the reply.
+RadioTurn	2.687	0	合図は届いた。東へ回る。	They got the signal. Turning east.

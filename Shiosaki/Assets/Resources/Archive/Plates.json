@@ -1,0 +1,52 @@
+{
+    "plates": [
+        {
+            "key": "WestMole",
+            "title": "The west mole",
+            "caption": "A dark back rises behind the passenger ferry. Someone circled the gills in pencil.",
+            "time": 12.199999809265137,
+            "x": -167.21047973632813,
+            "y": 29.5659122467041,
+            "fov": 10.199999809265137,
+            "aspect": 1.7777777910232544,
+            "rotation": {
+                "x": 0.009988279081881046,
+                "y": -0.06857754290103912,
+                "z": 0.0008239000453613698,
+                "w": 0.997595489025116
+            }
+        },
+        {
+            "key": "CraneThree",
+            "title": "Crane No. 3",
+            "caption": "The photograph catches the instant before the crane gives way.",
+            "time": 44.599998474121094,
+            "x": 13.455945014953613,
+            "y": 56.07014465332031,
+            "fov": 7.699999809265137,
+            "aspect": 1.7777777910232544,
+            "rotation": {
+                "x": -0.0008806064142845571,
+                "y": 0.005556363146752119,
+                "z": 0.0001784362830221653,
+                "w": 0.9999842047691345
+            }
+        },
+        {
+            "key": "EastWater",
+            "title": "East of the ferry",
+            "caption": "The smallest return is visible in the silver on the east water.",
+            "time": 62.400001525878906,
+            "x": 223.1193389892578,
+            "y": 12.854633331298828,
+            "fov": 5.0,
+            "aspect": 1.7777777910232544,
+            "rotation": {
+                "x": 0.01668248325586319,
+                "y": 0.09101465344429016,
+                "z": -0.0014156680554151535,
+                "w": 0.9957088232040405
+            }
+        }
+    ]
+}

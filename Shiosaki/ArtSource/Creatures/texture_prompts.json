@@ -1,0 +1,13 @@
+{
+  "source": "OpenAI built-in image generation, December 2026. Generated for Shiosaki. Each image is used as a 1024 × 1024 material texture in the Unity project.",
+  "assets": [
+    {
+      "file": "BellbackKeratin.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: one square seamless PBR surface albedo tile for an original colossal deep-sea animal in a cinematic tokusatsu game. Orthographic extreme close-up of a flat uninterrupted section of age-worn marine keratin, somewhere between the hide of a leatherback turtle, a humpback's calloused skin and the growth scars of an old limpet shell. Photograph of real practical-effects material. Dense organic microgranules, fine creases, shallow ridged growth lines across the grain, subtle small patches of pale mineral accretion, sparse little pore clusters, faint umber and lichen-olive mottling on medium slate-gray keratin. A macro scale physical texture, uniform ambient cross-polarized illumination with fine surface detail and subtle matte dampness. Even exposure and broadly consistent average medium gray across all quadrants so it can tile across a 3D animal; color data with no dramatic directional highlights, no macro shadows, ground only. Fill every pixel, full bleed, no creature body, no eyes, no limbs, no perspective, no border, no printed text or scale bar. One continuous tile, no grid, no labels, no illustration, no scene."
+    },
+    {
+      "file": "RayChromatophores.jpg",
+      "prompt": "Use case: photorealistic-natural. Game material texture tile only. A single high-resolution photographic albedo sample of the dark dorsal fin membrane of an original cuttlefish-manta animal. Completely flat, continuous and seamless, the frame filled edge-to-edge by the biological material. Soft sea-petrol blue-gray skin with tiny subdued warm rust chromatophores, subtle irregular net of winding hairline connective fibers, fine translucent glassy tissue striations, intricate stipple and pale flecks like a real ray's back. Carefully expose the neutral middle values so designs and fine texture read. Flat cross-polarized shadowless macro photography, photorealistic, a physical practical-effects creature texture suitable for a museum specimen scanner. No eyes, no face, no fins as objects, no body outline, no border, no words, no layout, no text, no lighting hotspot, no dramatic waves, no repeating obvious spots, no graphic drawing. Square image, one continuous patch of material."
+    }
+  ]
+}

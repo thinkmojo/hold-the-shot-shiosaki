@@ -1,0 +1,22 @@
+Hold the Shot — Shiosaki audio
+
+The harbor and squall beds, related Bellback voices, ferry, birds, crane,
+fog buoy, interface sounds and StationTheme were composed and synthesized for this game. The
+music, noise, oscillators, envelopes, environmental sounds, and performances
+can be rebuilt from render.py. HarborNight, RainFront and StationTheme are 24-second
+stereo loops. The other clips are mono for placement in the scene.
+
+The seven Radio-prefixed clips use original Japanese lines synthesized with
+HTS Voice "NIT ATR503 M001" version 1.05, released by the HTS Working Group.
+Copyright (c) 2003–2012 Nagoya Institute of Technology, Department of
+Computer Science. Copyright (c) 2003–2008 Tokyo Institute of Technology,
+Interdisciplinary Graduate School of Science and Engineering.
+
+Voice model licensed under Creative Commons Attribution 3.0 Unported.
+Voice information: https://open-jtalk.sourceforge.net/readme_hts_voice_nitech_jp_atr503_m001.php
+License: https://creativecommons.org/licenses/by/3.0/
+
+The producer recordings were synthesized using Open JTalk, pitch- and
+pace-adjusted during synthesis, band-limited, compressed and mixed with
+original radio key-in and key-out effects. Japanese lines and English
+subtitles accompany the resource keys in cues.tsv.

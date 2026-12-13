@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10191b"><meta name="description" content="Take the long lens in a fictional Japanese harbor. A playable Unity field assignment.">
+<title>Hold the Shot · Field camera</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#0b1416;color:#f3eedb;font-family:ui-monospace,monospace;overflow:hidden}main,canvas{width:100%;height:100%;display:block}canvas{outline:none;touch-action:none}#loading{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 74% 30%,#324245,#131e20 58%,#0b1416)}#loading[hidden]{display:none}.box{width:min(81vw,28rem)}.brand{letter-spacing:.13em;font-size:.76rem;color:#e6c18a}.box h1{font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:-.055em;font-size:clamp(2.4rem,7vw,4.5rem);margin:.4em 0 .35em;line-height:.94}progress{display:block;width:100%;height:.3rem;accent-color:#f55c3f;border:0;background:#354449}progress::-webkit-progress-bar{background:#354449}progress::-webkit-progress-value{background:#f55c3f}.meta{display:flex;justify-content:space-between;font-size:.75rem;line-height:1.5;margin:1rem 0}.links{color:#f3eedb}#turn{display:none}#broadcast-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media (orientation:portrait) and (max-width:700px){#turn{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;background:#0c171a;z-index:3;padding:2rem}#turn strong{display:block;font:600 2.3rem/1.05 Arial,sans-serif;letter-spacing:-.04em;margin:1rem auto}#turn p{max-width:27rem;line-height:1.5}#turn a{color:#edc183}}
+</style>
+</head>
+<body><main><canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Hold the Shot field camera. Use arrow keys to pan, Q and E to zoom, Space to mark and P to pause."></canvas><p id="broadcast-status" role="status" aria-live="polite"></p></main>
+<section id="loading" aria-label="Loading field camera"><div class="box"><div class="brand">SHIOSAKI / FIELD SERVICE</div><h1>Hold the Shot</h1><progress id="load" max="1" value="0" aria-label="Download progress"></progress><div class="meta"><span id="stage">Threading the field tape</span><span id="percent">0%</span></div><a id="fallback" class="links" href="../quick/" hidden>Open the lightweight camera test</a></div></section>
+<div id="turn"><div><span class="brand">SHIOSAKI / FIELD SERVICE</span><strong>Turn the camera sideways.</strong><p>Rotate your phone to landscape for the full viewfinder and two-handed controls.</p><a href="../quick/">Play the portrait-friendly 30-second test</a></div></div>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+const canvas=document.getElementById('unity-canvas'),load=document.getElementById('load');
+const config={dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',codeUrl:'Build/{{{ CODE_FILENAME }}}',streamingAssetsUrl:'StreamingAssets',companyName:'Shiosaki Field Service',productName:'Hold the Shot',productVersion:'{{{ PRODUCT_VERSION }}}',devicePixelRatio:Math.min(1.5,window.devicePixelRatio||1),matchWebGLToCanvasSize:true,autoSyncPersistentDataPath:true};
+createUnityInstance(canvas,config,(p)=>{load.value=p;document.getElementById('percent').textContent=Math.round(p*100)+'%';}).then(()=>{window.shiosakiReady=true;document.getElementById('loading').hidden=true;canvas.focus({preventScroll:true});}).catch(()=>{document.getElementById('stage').textContent='The 3D camera could not start in this browser.';document.getElementById('fallback').hidden=false;});
+</script></body></html>
