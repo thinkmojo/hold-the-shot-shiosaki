@@ -45,6 +45,10 @@ public static class HarborBuild {
     [MenuItem("Shiosaki/Build/iOS device Xcode")]public static void IOS(){PlayerSettings.iOS.sdkVersion=iOSSdkVersion.DeviceSDK;Build(BuildTarget.iOS,"iOS");}
     [MenuItem("Shiosaki/Build/iOS Simulator Xcode")]public static void Simulator(){PlayerSettings.iOS.sdkVersion=iOSSdkVersion.SimulatorSDK;PlayerSettings.iOS.simulatorSdkArchitecture=AppleMobileArchitectureSimulator.ARM64;Build(BuildTarget.iOS,"Simulator");}
     [MenuItem("Shiosaki/Build/Web")]public static void Web(){
+        // The assignment reads back the viewfinder when a frame is marked. WebGL2
+        // supplies synchronous readback on desktop and mobile browser event loops.
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.WebGL,false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL,new[]{GraphicsDeviceType.OpenGLES3});
         PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;PlayerSettings.WebGL.decompressionFallback=true;
         PlayerSettings.WebGL.template="PROJECT:FieldDesk";PlayerSettings.WebGL.nameFilesAsHashes=false;
         Build(BuildTarget.WebGL,"site/dist/play");

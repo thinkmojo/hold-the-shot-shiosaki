@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,6 +12,10 @@ internal sealed class SurveyViewer {
     readonly Material material;
     readonly List<Vector3> points=new List<Vector3>();
     readonly List<Color32> pigment=new List<Color32>();
+    struct Layer {
+        public int end,frame; public float seconds;
+    }
+    readonly List<Layer> layers=new List<Layer>();
     readonly RenderTexture target;
     Vector3 center;float radius,yaw,pitch,zoom=1;
     public RenderTexture Image=>target;
@@ -25,9 +31,14 @@ internal sealed class SurveyViewer {
         var renderer=obj.AddComponent<MeshRenderer>();renderer.sharedMaterial=material;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
     }
     public void Show(TapeRecord record,int idx,bool whole){
-        points.Clear();pigment.Clear();Vector3 subject=Vector3.zero;int markCount=0;
-        foreach(var card in record.cards){if(!whole&&card!=record.cards[idx])continue;
-            if(RangeSurvey.Decode(card.ranges,points,pigment)>0){subject+=card.anchor;markCount++;}}
+        points.Clear();pigment.Clear();layers.Clear();Vector3 subject=Vector3.zero;int markCount=0;
+        for(int i=0;i<record.cards.Length;i++){
+            if(!whole&&i!=idx)continue;
+            var card=record.cards[i];
+            if(RangeSurvey.Decode(card.ranges,points,pigment)>0){
+                subject+=card.anchor;markCount++;layers.Add(new Layer{end=points.Count,frame=i,seconds=card.time});
+            }
+        }
         center=markCount>0?subject/markCount:new Vector3(0,31,178);
         radius=whole?372:Mathf.Clamp(record.cards[idx].span*1.55f,93,375);
         if(filter.sharedMesh)UnityEngine.Object.Destroy(filter.sharedMesh);
@@ -45,5 +56,25 @@ internal sealed class SurveyViewer {
     public void Orbit(float dx,float dy){yaw=Mathf.Repeat(yaw+dx+180,360)-180;pitch=Mathf.Clamp(pitch+dy,-8,73);Position();}
     public void Zoom(float f){zoom=Mathf.Clamp(zoom*f,.48f,2.3f);Position();}
     void Position(){Vector3 offset=Quaternion.Euler(pitch,yaw,0)*Vector3.back*radius*zoom;camera.transform.SetPositionAndRotation(center+offset,Quaternion.LookRotation(-offset,Vector3.up));}
+    public byte[] PointFile(int year){
+        // Blender world convention: X across the harbor, Y inland, Z above sea level.
+        string header="ply\nformat binary_little_endian 1.0\ncomment Shiosaki "+year+" simulated field survey\n"+
+            "comment units metres, Z up, exposure_time in seconds, source_frame zero based\n"+
+            "element vertex "+points.Count+"\nproperty float x\nproperty float y\nproperty float z\n"+
+            "property uchar red\nproperty uchar green\nproperty uchar blue\n"+
+            "property float exposure_time\nproperty ushort source_frame\nend_header\n";
+        using(var stream=new MemoryStream(points.Count*21+512))
+        using(var writer=new BinaryWriter(stream,Encoding.ASCII)){
+            writer.Write(Encoding.ASCII.GetBytes(header));int start=0;
+            foreach(var layer in layers){
+                for(int i=start;i<layer.end;i++){
+                    var p=points[i];var c=pigment[i];writer.Write(p.x);writer.Write(p.z);writer.Write(p.y);
+                    writer.Write(c.r);writer.Write(c.g);writer.Write(c.b);writer.Write(layer.seconds);writer.Write((ushort)layer.frame);
+                }
+                start=layer.end;
+            }
+            writer.Flush();return stream.ToArray();
+        }
+    }
     public void Close(){camera.enabled=false;}
 }

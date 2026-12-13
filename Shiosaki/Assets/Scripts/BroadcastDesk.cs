@@ -47,7 +47,7 @@ public sealed partial class BroadcastGame {
     string TC(float seconds)=>string.Format("{0:00}:{1:00}",Mathf.FloorToInt(seconds)/60,Mathf.FloorToInt(seconds)%60);
     void OnGUI(){
         PrepareUI();float s=Scale;var before=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));GUI.depth=0;
-        if(room==Room.Survey)SurveyRoom();else if(room==Room.Negatives)Negatives();else if(room==Room.Desk)Menu();else if(room==Room.Manual)Manual();else if(room==Room.Field||room==Room.Replay)Field();else ContactSheet();
+        if(printingLoop)PrintProgress();else if(room==Room.Dispatches)DispatchDesk();else if(room==Room.Survey)SurveyRoom();else if(room==Room.Negatives)Negatives();else if(room==Room.Desk)Menu();else if(room==Room.Manual)Manual();else if(room==Room.Field||room==Room.Replay)Field();else ContactSheet();
         GUI.matrix=before;
     }
     void Menu(){
@@ -59,13 +59,16 @@ public sealed partial class BroadcastGame {
         Label(l,124+mid,460,24,"THE THIRD CALL     /     SETO INLAND SEA",14,amber,true);
         Label(l-4,149+mid,665,106,"HOLD THE SHOT",99,paper);
         Rule(l,274+mid,443,rule);
-        Label(l,290+mid,494,78,"Two giants off the west quay. One camera on shore.\nWhat makes the evening edition is up to you.",24,paper,false,TextAnchor.UpperLeft,true);
+        Label(l,290+mid,494,78,"Two giants off the west quay. You have the long lens.\nWhat makes the evening edition is up to you.",24,paper,false,TextAnchor.UpperLeft,true);
         Label(l,382+mid,300,23,"CAMERA DEPARTMENT",13,mutedText,true);
-        if(Button(new Rect(l,413+mid,219,53),"1946   /   16 MM",false,era==0))era=0;
-        if(Button(new Rect(l+226,413+mid,219,53),"1986   /   TAPE",false,era==1))era=1;
+        float ey=407+mid;
+        CameraLabel(l,ey,143,"1946","16 MM REEL",era==0);if(GUI.Button(new Rect(l,ey,143,61),GUIContent.none,GUIStyle.none))era=0;
+        CameraLabel(l+151,ey,143,"1976","SUPER 8",era==2);if(GUI.Button(new Rect(l+151,ey,143,61),GUIContent.none,GUIStyle.none))era=2;
+        CameraLabel(l+302,ey,143,"1986","FIELD TAPE",era==1);if(GUI.Button(new Rect(l+302,ey,143,61),GUIContent.none,GUIStyle.none))era=1;
         if(Button(new Rect(l,476+mid,445,41),"WEATHER   /   "+weatherNames[weather].ToUpperInvariant()+"    >",false,false,14))weather=(weather+1)%weatherNames.Length;
-        if(Button(new Rect(l,538+mid,287,62),era==0?"ROLL FILM     >":"GO ON AIR     >",true,false,20))StartRoll();
+        if(Button(new Rect(l,538+mid,287,62),era==1?"GO ON AIR     >":"ROLL FILM     >",true,false,20))StartRoll();
         if(Button(new Rect(l+296,538+mid,149,62),"FIELD GUIDE",false,false,15)){room=Room.Manual;manualPage=0;}
+        if(Button(new Rect(l,607+mid,287,41),"ASSIGNMENT BOOK",false,false,14))room=Room.Dispatches;
         Label(r-365,h-138,365,31,"THE THIRD CALL",25,paper,false,TextAnchor.MiddleRight);
         Label(r-365,h-100,365,27,"SHIOSAKI BAY  /  JAPAN",13,paper,true,TextAnchor.MiddleRight);
         float by=h-54;
@@ -90,10 +93,10 @@ public sealed partial class BroadcastGame {
             ManualRow(479,"03  /  MARK","Press MARK SHOT or Space when a story breaks. Sustained coverage earns points between marks. File a better frame to replace an earlier one.");
             Label(l,h-73,r-l,46,"KEYBOARD    Arrows / WASD pan     Q / E zoom     B brace     P pause",15,amber,true);
         }else if(manualPage==1){
-            ManualRow(278,"EQUIPMENT",era==0?"The 16 mm reel exposes 18 frames a second. A softer long lens and an unsteady gate give this reconstruction its press-film character.":"The 1986 tape records 29.97 pictures a second. Its zoom reaches further. Horizontal colour bleed and tracking noise build during impact.");
+            ManualRow(278,"EQUIPMENT",era==0?"The 16 mm reel exposes 18 frames a second. A softer long lens and an unsteady gate give this reconstruction its press-film character.":era==2?"The 1976 colour-reversal cartridge runs at 18 frames a second aboard a drifting launch. Brace your elbows to steady the horizon. Bright areas bleed warm light into the emulsion.":"The 1986 tape records 29.97 pictures a second. Its zoom reaches further. Horizontal colour bleed and tracking noise build during impact.");
             if(Button(new Rect(l,410,275,53),subtitles?"CAPTIONS   ON":"CAPTIONS   OFF",false,subtitles)){subtitles=!subtitles;PlayerPrefs.SetInt("shio.subtitles",subtitles?1:0);PlayerPrefs.Save();}
             if(Button(new Rect(l+287,410,324,53),softOptics?"GRAIN & SWAY   LOW":"GRAIN & SWAY   FULL",false,softOptics)){softOptics=!softOptics;PlayerPrefs.SetInt("shio.soft",softOptics?1:0);PlayerPrefs.Save();}
-            if(SystemInfo.supportsGyroscope&&Button(new Rect(l,480,275,53),gyro?"GYRO TRIM   ON":"GYRO TRIM   OFF",false,gyro)){gyro=!gyro;Input.gyro.enabled=gyro;}
+            if(Application.platform!=RuntimePlatform.WebGLPlayer&&SystemInfo.supportsGyroscope&&Button(new Rect(l,480,275,53),gyro?"GYRO TRIM   ON":"GYRO TRIM   OFF",false,gyro)){gyro=!gyro;Input.gyro.enabled=gyro;}
             Label(l,h-82,r-l,44,"Brace reduces camera sway. Touch controls work with captions and sound independently.",20,mutedText);
         }else{
             ManualRow(277,"PRODUCTION","Original creatures, harbor miniatures, score and field recordings synthesized for this fictional broadcast. Photographic harbor plates and assignment art generated with AI.");
@@ -112,12 +115,13 @@ public sealed partial class BroadcastGame {
         if(capturedFlash>0)Block(bounds,new Color(1,.96f,.82f,capturedFlash*.62f));
         Color bar=new Color(.026f,.043f,.047f,.94f);Block(new Rect(0,0,w,63),bar);
         bool playing=room==Room.Replay;
-        Dot(l,24,13,playing?amber:red);Label(l+24,12,230,35,playing?"PLAYBACK":demonstration?"STATION TAKE":era==0?"ROLLING":"ON AIR",18,paper,true,TextAnchor.MiddleLeft);
-        string fmt=era==0?"16 MM  /  1946":"TAPE  /  1986";Label(w*.5f-130,12,260,35,fmt,16,mutedText,true,TextAnchor.MiddleCenter);
+        Dot(l,24,13,playing?amber:red);Label(l+24,12,230,35,playing?"PLAYBACK":demonstration?"STATION TAKE":era==1?"ON AIR":"ROLLING",18,paper,true,TextAnchor.MiddleLeft);
+        string fmt=era==0?"16 MM  /  1946":era==2?"SUPER 8  /  1976":"TAPE  /  1986";Label(w*.5f-130,12,260,35,fmt,16,mutedText,true,TextAnchor.MiddleCenter);
         Label(r-300,11,208,37,TC(t-rollStart)+"  /  "+TC(rollEnd-rollStart),16,paper,true,TextAnchor.MiddleRight);
         if(Button(new Rect(r-70,9,70,44),paused?"PLAY":"II",false,false,15))TogglePause();
+        BriefInFinder(l,w);
         float edge=38,leg=20,top=89,bottom=h-114;Color line=new Color(.97f,.96f,.85f,.68f);
-        Corners(l+edge,top,r-l-edge*2,bottom-top,leg,line);
+        FinderGate(w,h);
         if(matching&&!playing&&!paused&&plateIndex>=0){float px=r-282;Block(new Rect(px,top+13,228,69),bar);Label(px+10,top+18,208,22,"REGISTER  /  "+Mathf.RoundToInt(registry*100)+"%",13,amber,true);Label(px+10,top+43,205,27,RegisterHint(),17,paper,true);}
         // An optical centre is visible even against light sky.
         Color ret=new Color(1,.98f,.86f,.64f);float cx=w*.5f,cy=h*.5f;
@@ -125,7 +129,7 @@ public sealed partial class BroadcastGame {
         if(!paused){
             if(subtitles&&t<captionUntil){float cw=Mathf.Min(600,r-l-90);Block(new Rect(cx-cw*.5f,h-163,cw,37),new Color(.023f,.038f,.042f,.86f));Label(cx-cw*.5f+5,h-161,cw-10,33,caption,17,paper,true,TextAnchor.MiddleCenter);}
             if(!playing&&t<feedbackUntil){float fw=490;Block(new Rect(l+edge+11,top+15,fw,35),bar);Label(l+edge+21,top+17,fw-15,31,feedback,15,amber,true,TextAnchor.MiddleLeft);}
-            if(!playing&&plateIndex<0&&t<4&&!demonstration){Label(l+edge+13,top+16,540,32,"WEST QUAY   /   FIND THE FIRST MOVEMENT",15,paper,true);}
+            if(!playing&&commission==0&&plateIndex<0&&t<4&&!demonstration){Label(l+edge+13,top+16,540,32,"WEST QUAY   /   FIND THE FIRST MOVEMENT",15,paper,true);}
         }
         Block(new Rect(0,h-90-Foot,w,90+Foot),bar);
         float yy=h-76-Foot;string loc=x< -118?"WEST MOLE":x>130?"EAST BASIN":"NO. 3 QUAY";
@@ -154,6 +158,7 @@ public sealed partial class BroadcastGame {
             Label(px,py,385,71,"TRANSMISSION PAUSED",48,paper,false,TextAnchor.MiddleCenter);
             if(Button(new Rect(px,py+89,386,57),"RESUME",true))TogglePause();
             if(Button(new Rect(px,py+156,386,52),"RETURN TO DESK"))Desk();
+            PausedBrief(w,h);
         }
     }
     void Corners(float x,float y,float w,float h,float leg,Color c){
@@ -162,15 +167,16 @@ public sealed partial class BroadcastGame {
     void ContactSheet(){
         if(record==null){Desk();return;}
         float w=DeskWidth,h=DeskHeight,l=Left,r=Right;Block(new Rect(0,0,w,h),ink);Station(l,31);
-        Label(r-384,28,384,28,(demonstration?"STATION REFERENCE":"YOUR FIELD TAPE")+"   /   "+(record.era==0?"1946":"1986"),14,amber,true,TextAnchor.MiddleRight);
+        Label(r-384,28,384,28,(demonstration?"STATION REFERENCE":"YOUR FIELD TAPE")+"   /   "+Year(record.era).ToString(),14,amber,true,TextAnchor.MiddleRight);
         Rule(l,77,r-l,rule);
         Label(l,92,r-l,84,record.headline,Mathf.Min(65,record.headline.Length>24?51:65),paper);
         Label(l,178,r-l,47,record.byline,23,mutedText);
+        if(record.dispatch>0&&record.dispatch<=dispatches.Length){var brief=dispatches[record.dispatch-1];int filed=CountFiled(brief,record.cards);Label(l,218,r-l,26,brief.editor+"    /    "+filed+"/3 REQUESTED FRAMES"+(filed==3?"    /    FRONT PAGE":""),14,amber,true);}
         var all=record.cards;int count=all.Length;int index=count>0?Mathf.Clamp(contactPage,0,count-1):0;
         float contentW=r-l;float picW=Mathf.Min(contentW*.52f,560),picH=picW*9f/16;
         Rect shot=new Rect(l,251,picW,picH);
         if(count>0){
-            Picture(shot,all[index].picture);var m=Incident.Moments[all[index].moment];Block(new Rect(l,shot.yMax-34,picW,34),new Color(.018f,.032f,.033f,.83f));
+            Block(shot,new Color(.023f,.041f,.043f));Picture(shot,all[index].picture,ScaleMode.ScaleToFit);var m=Incident.Moments[all[index].moment];Block(new Rect(l,shot.yMax-34,picW,34),new Color(.018f,.032f,.033f,.83f));
             Label(l+12,shot.yMax-34,picW-24,34,"FRAME "+(index+1).ToString("00")+"      "+TC(all[index].time)+"      "+m.story.ToString().ToUpperInvariant(),14,paper,true,TextAnchor.MiddleLeft);
         }else{Block(shot,new Color(.09f,.13f,.14f));Label(l,shot.y,picW,picH,"NO FRAMES MARKED",21,mutedText,true,TextAnchor.MiddleCenter);}
         float tx=l+picW+38;float tw=r-tx;
@@ -181,7 +187,11 @@ public sealed partial class BroadcastGame {
             if(Button(new Rect(tx,467,62,51),"<",false,false,20))contactPage=(index+count-1)%count;
             if(Button(new Rect(tx+70,467,62,51),">",false,false,20))contactPage=(index+1)%count;
             if(Button(new Rect(tx+143,467,Mathf.Min(170,tw-143),51),"CUE SHOT",false,false,14))PlayTape(record,Mathf.Max(0,all[index].time-2.6f));
-            if(!string.IsNullOrEmpty(all[index].ranges)&&Button(new Rect(tx,529,Mathf.Min(314,tw),54),"INSPECT IN 3D",true,false,16))OpenStudy(index);
+            float slot=Mathf.Min(145,(tw-16)/3);
+            if(!string.IsNullOrEmpty(all[index].ranges)&&Button(new Rect(tx,529,slot,54),"INSPECT IN 3D",true,false,14))OpenStudy(index);
+            if(Button(new Rect(tx+slot+8,529,slot,54),"EXPORT STILL",false,false,13))ExportPrint(all[index]);
+            if(Button(new Rect(tx+slot*2+16,529,slot,54),"EXPORT LOOP",false,false,13))ExportLoop(all[index]);
+            if(Time.unscaledTime<exportUntil)Label(tx,587,tw,25,exportMessage,14,amber,true);
         }
         Rule(l,h-121,r-l,rule);Label(l,h-106,340,50,record.score.ToString("0000")+"  POINTS",33,paper);
         Label(l,h-62,420,26,record.coverage+" COVERAGE  /  "+(record.score-record.coverage-record.bonus)+" MARKS  /  "+record.bonus+" EDIT",13,amber,true);

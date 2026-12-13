@@ -19,13 +19,13 @@ public sealed partial class BroadcastGame {
         var samples=new List<float>(5200);var clock=new Stopwatch();
         yield return null;
         for(int k=0;k<runs;k++){
-            era=k%2;weather=k%3;StartRoll(true);sound.Muted(true);samples.Clear();clock.Restart();
-            while(room==Room.Field){float dt=Mathf.Max(.001f,Time.unscaledDeltaTime);Advance(Mathf.Min(.15f,dt));samples.Add(dt*1000f);yield return null;}
+            era=k%3;weather=(k/3+k)%3;StartRoll(true);sound.Muted(true);samples.Clear();clock.Restart();
+            while(room==Room.Field){float dt=Mathf.Max(.001f,Time.unscaledDeltaTime);Advance(dt);samples.Add(dt*1000f);yield return null;}
             clock.Stop();samples.Sort();
             float Mid(float p)=>samples[Mathf.Clamp(Mathf.FloorToInt(p*samples.Count),0,samples.Count-1)];
             string line=string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "{0},{1},{2},{3:F2},{4},{5:F2},{6:F2},{7:F2},{8:F2},{9:F1},{10},{11},{12},{13}\n",
-                k+1,era==0?1946:1986,weather,clock.Elapsed.TotalSeconds,samples.Count,Mid(.5f),Mid(.95f),Mid(.99f),Mid(1),
+                k+1,Year(era),weather,clock.Elapsed.TotalSeconds,samples.Count,Mid(.5f),Mid(.95f),Mid(.99f),Mid(1),
                 Profiler.GetTotalAllocatedMemoryLong()/1048576.0,record.score,record.cards.Length,
                 record.cards.Length>0?Convert.FromBase64String(record.cards[0].ranges).Length/8:0,record.relayed);
             File.AppendAllText(path,line);

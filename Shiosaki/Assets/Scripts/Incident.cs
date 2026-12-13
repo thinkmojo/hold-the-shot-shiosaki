@@ -41,7 +41,7 @@ internal static class Incident {
 }
 [Serializable] internal class TapeRecord {
     public int schema=2, era,weather,seed, coverage,score;
-    public float duration,start,end,relayTime;public bool relayed; public int bonus,plate;public bool excerpt,registered;
+    public float duration,start,end,relayTime;public int dispatch;public bool relayed; public int bonus,plate;public bool excerpt,registered;
     public string headline,byline;
     public LensSample[] track;
     public ShotCard[] cards;

@@ -9,7 +9,7 @@ A 30-second playable camera test set in the fictional Japanese port of Shiosaki.
 3. Select **Replay your last take** to watch your framing with the viewfinder markings removed. The latest completed player take is saved in the same browser when local storage is available.
 4. Switch to **1946** and film the same event with the stepped lens turret. The finder blacks out briefly when changing lenses. **Watch sample** plays an example camera move for either year.
 
-Two independent MP4s, **Shiosaki Harbor - 1946.mp4** and **Shiosaki Harbor - 1986.mp4**, show the incident with sound and example camera movement. Both work without opening the game.
+Two independent MP4s, **Shiosaki Harbor - 1946.mp4** and **Shiosaki Harbor - 1986.mp4**, show the incident with sound and example camera movement. Both work without opening the game. The [original camera test ZIP](https://github.com/thinkmojo/hold-the-shot-shiosaki/releases/download/v0.1.0/Shiosaki-Original-Camera-Test.zip) includes both films and the standalone HTML player.
 
 ## What this tests
 

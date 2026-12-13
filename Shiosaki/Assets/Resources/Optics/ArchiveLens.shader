@@ -8,7 +8,7 @@ Shader "Shiosaki/Archive Lens" {
  sampler2D _OldPlate;float4x4 _IntoPlate;float4 _Gates;float _ShowPlate,_SplitPlate,_Shutter;sampler2D _MainTex; float4 _MainTex_TexelSize; float _Period,_Seconds,_Signal,_Focus,_Intensity,_LocalRain;
  float hash(float2 n){return frac(sin(dot(n,float2(12.9898,78.233)))*4375.5453);}
  fixed4 frag(v2f_img i):SV_Target {
- float2 uv=i.uv; float frame=floor(_Seconds*(_Period<.5?19.:29.97));float2 h=uv-.5;
+ float2 uv=i.uv; float frame=floor(_Seconds*(_Period>.5&&_Period<1.5?29.97:18.));float2 h=uv-.5;
  float jitter=hash(float2(frame,2.31))-.5;
  float roll=frac(_Seconds*.14+.77);float stripe=exp(-abs(uv.y-roll)*94.)*_Signal;
  float2 p=uv;
@@ -16,7 +16,7 @@ Shader "Shiosaki/Archive Lens" {
  float2 droplet=frac(tile)-float2(.23+.51*hash(cell+8.1),frac(.68+drip*.21-_Seconds*.055));
  float bead=1.-smoothstep(.05,.13,length(droplet*float2(1.4,.84)));bead*=smoothstep(.71,.95,drip)*_LocalRain;
  p+=droplet*bead*.022; p.x+=(jitter*.0008+sin(uv.y*82.+frame)*stripe*.006)*_Intensity;
- if(_Period<.5){p.y+=(hash(float2(frame,8.6))-.5)*.0016*_Intensity;}
+ if(_Period<.5||_Period>1.5){p.y+=(hash(float2(frame,8.6))-.5)*.0016*_Intensity;}
  p=clamp(p,.002,.998);
  half3 src=tex2D(_MainTex,p).rgb;
  float2 off=_MainTex_TexelSize.xy*(1.+_Focus*6.);
@@ -32,6 +32,11 @@ Shader "Shiosaki/Archive Lens" {
  float silver=saturate((lum-.36)*1.29+.43);silver=pow(silver,.91)*(1.+jitter*.032)+noise*(.055+.045*(1.-lum));
  float sx=hash(float2(floor(frame/6.),6.4));float scratch=(1.-smoothstep(.0004,.0016,abs(uv.x-sx)))*step(.875,hash(float2(floor(frame/6.),5.8)))*.105;
  c=float3(.99,.983,.949)*(silver+scratch)*vig;
+ } else if(_Period>1.5) {
+ float hal=dot(tex2D(_MainTex,p+float2(.003,.002)).rgb+tex2D(_MainTex,p-float2(.003,.002)).rgb,float3(.30,.59,.11))*.5;
+ half3 chroma=lerp(lum.xxx,src,1.27);c=pow(saturate((chroma-.19)*1.21+.17),float3(.93,1.02,1.11));
+ c*=float3(1.09,1.016,.87);c+=float3(.11,.045,.013)*smoothstep(.57,.88,hal)*(1.-lum);
+ c=(c+noise*.065+float3(.022,.012,.008))*(1.+jitter*.033)*vig;
  } else {
  half3 shift=tex2D(_MainTex,p+float2(_MainTex_TexelSize.x*2.2,0)).rgb;
  #if !defined(UNITY_COLORSPACE_GAMMA)

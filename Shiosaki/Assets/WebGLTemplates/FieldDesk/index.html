@@ -11,6 +11,7 @@
 <body><main><canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="Hold the Shot field camera. Use arrow keys to pan, Q and E to zoom, Space to mark and P to pause."></canvas><p id="broadcast-status" role="status" aria-live="polite"></p></main>
 <section id="loading" aria-label="Loading field camera"><div class="box"><div class="brand">SHIOSAKI / FIELD SERVICE</div><h1>Hold the Shot</h1><progress id="load" max="1" value="0" aria-label="Download progress"></progress><div class="meta"><span id="stage">Threading the field tape</span><span id="percent">0%</span></div><a id="fallback" class="links" href="../quick/" hidden>Open the lightweight camera test</a></div></section>
 <div id="turn"><div><span class="brand">SHIOSAKI / FIELD SERVICE</span><strong>Turn the camera sideways.</strong><p>Rotate your phone to landscape for the full viewfinder and two-handed controls.</p><a href="../quick/">Play the portrait-friendly 30-second test</a></div></div>
+<script src="touch.js"></script>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 const canvas=document.getElementById('unity-canvas'),load=document.getElementById('load');

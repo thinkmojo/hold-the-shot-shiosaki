@@ -44,7 +44,7 @@ public sealed partial class BroadcastGame {
     bool CanPan(Vector2 p){Vector2 n=ScreenToDesk(p);return n.y>75&&n.y<DeskHeight-102;}
     void Zoom(float factor){
         if(era==0){turretInput+=Mathf.Log(factor);if(Mathf.Abs(turretInput)>.09f&&shutter<.05f){LensClick(turretInput<0?1:-1);turretInput=0;}return;}
-        desiredFov=Mathf.Clamp(desiredFov*factor,world.tuning.tapeTelephotoDegrees,world.tuning.tapeWideDegrees);
+        desiredFov=Mathf.Clamp(desiredFov*factor,era==2?4.15f:world.tuning.tapeTelephotoDegrees,era==2?18.7f:world.tuning.tapeWideDegrees);
     }
     void LensClick(int direction){
         if(era==0){
@@ -53,7 +53,7 @@ public sealed partial class BroadcastGame {
         }
         float target=direction>0?1.9f:20.7f;
         foreach(float f in lensStops){if(direction>0&&f<desiredFov-.45f){target=f;break;}if(direction<0&&f>desiredFov+.45f)target=f;}
-        desiredFov=Mathf.Clamp(target,world.tuning.tapeTelephotoDegrees,world.tuning.tapeWideDegrees);
+        desiredFov=Mathf.Clamp(target,era==2?4.15f:world.tuning.tapeTelephotoDegrees,era==2?18.7f:world.tuning.tapeWideDegrees);
     }
     void Director(float dt){
         Subject s;float angle;
@@ -66,9 +66,9 @@ public sealed partial class BroadcastGame {
         else if(t<56.5f){s=Subject.Ferry;angle=5.7f;}
         else if(t<65.4f){s=Subject.Calf;angle=4.65f;}
         else {s=Subject.Pair;angle=9.7f;}
-        var p=world.Center(s,t);float d=(180-HarborWorld.Tower.z)/(p.z-HarborWorld.Tower.z);
-        desiredX=HarborWorld.Tower.x+(p.x-HarborWorld.Tower.x)*d;desiredY=HarborWorld.Tower.y+(p.y-HarborWorld.Tower.y)*d;
-        desiredFov=angle;float smooth=1-Mathf.Exp(-dt*2.1f);
+        var p=world.Center(s,t);Vector3 eye=CameraStation();float d=(180-eye.z)/(p.z-eye.z);
+        desiredX=eye.x+(p.x-eye.x)*d;desiredY=eye.y+(p.y-eye.y)*d;
+        desiredFov=angle*1.24f;float smooth=1-Mathf.Exp(-dt*2.1f);
         float ox=x;x=Mathf.Lerp(x,desiredX,smooth);y=Mathf.Lerp(y,desiredY,smooth);fov=Mathf.Lerp(fov,desiredFov,smooth);
         speed=Mathf.Abs(x-ox)/Mathf.Max(.001f,dt);hold=true;focus=Mathf.Clamp01(speed/370)*.44f;
     }

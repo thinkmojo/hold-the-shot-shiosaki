@@ -143,7 +143,7 @@ internal sealed partial class HarborWorld {
     }
     public float Sight(Subject s,float t){
         if(s==Subject.Calf&&t<54||s==Subject.Bellback&&t<4||s==Subject.Ray&&(t<20||t>59))return 0;
-        Vector3 pos=Center(s,t),dir=pos-Tower;var sight=new Ray(Tower,dir.normalized);
+        Vector3 pos=Center(s,t),eye=camera.transform.position,dir=pos-eye;var sight=new Ray(eye,dir.normalized);
         foreach(var box in occluders)if(box.IntersectRay(sight,out float d)&&d<dir.magnitude-18)return 0;
         float dust=(t>45&&t<58)?Incident.Pulse(t,49,3.2f)*Mathf.Clamp01(1-Mathf.Abs(pos.x-28)/68):0;
         float bank=weather==1?.19f*Mathf.Clamp01(1-Mathf.Abs(pos.x-FrontX)/165):0;return Mathf.Clamp01(1-.48f*dust-bank-(weather==1?.04f:0));

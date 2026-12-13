@@ -58,7 +58,9 @@ internal sealed class RangeSurvey {
     }
     static Vector3 Point(Vector3 a,Vector3 b,Vector3 c,Sample s)=>a+(b-a)*s.u+(c-a)*s.v;
     Matrix4x4 projection;int imageW,imageH;
-    public string Take(Texture2D picture){
+    Rect recordedGate;
+    public string Take(Texture2D picture,Rect gate){
+        recordedGate=gate;
         if(!picture)return "";
         var colors=picture.GetPixels32();imageW=picture.width;imageH=picture.height;
         Array.Clear(depth,0,depth.Length);
@@ -88,6 +90,7 @@ internal sealed class RangeSurvey {
         if(pos.y<.25f)return;
         Vector4 clip=projection*new Vector4(pos.x,pos.y,pos.z,1);
         if(clip.w<=0)return;float x=clip.x/clip.w*.5f+.5f,y=clip.y/clip.w*.5f+.5f;
+        x=(x-recordedGate.x)/recordedGate.width;y=(y-recordedGate.y)/recordedGate.height;
         if(x<.01f||x>=.99f||y<.014f||y>=.986f)return;
         int i=(int)(y*GridH)*GridW+(int)(x*GridW);if(depth[i]>0&&depth[i]<clip.w)return;
         depth[i]=clip.w;hit[i]=pos;pixel[i]=Mathf.Min(imageH-1,(int)(y*imageH))*imageW+Mathf.Min(imageW-1,(int)(x*imageW));

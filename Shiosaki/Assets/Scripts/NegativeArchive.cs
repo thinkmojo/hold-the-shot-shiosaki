@@ -3,7 +3,7 @@ using UnityEngine;
 
 [Serializable] internal class HarborPlate {
     public string key,title,caption;
-    public float time,x,y,fov,aspect;
+    public float time,x,y,fov,aspect,negativeFov;
     public Quaternion rotation;
     [NonSerialized] public Texture2D image;
 }
@@ -40,7 +40,7 @@ public sealed partial class BroadcastGame {
         }else{optics.SetFloat("_ShowPlate",.94f);optics.SetFloat("_SplitPlate",1);}
         optics.SetTexture("_OldPlate",p.image);
         optics.SetMatrix("_IntoPlate",Matrix4x4.Rotate(Quaternion.Inverse(p.rotation)*world.camera.transform.rotation));
-        float v=Mathf.Tan(fov*Mathf.Deg2Rad*.5f),oldV=Mathf.Tan(p.fov*Mathf.Deg2Rad*.5f);
+        float v=Mathf.Tan(fov*Mathf.Deg2Rad*.5f),oldV=Mathf.Tan((p.negativeFov>0?p.negativeFov:p.fov)*Mathf.Deg2Rad*.5f);
         optics.SetVector("_Gates",new Vector4(v*world.camera.aspect,v,oldV*p.aspect,oldV));
     }
     void ReadRegister(){

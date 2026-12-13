@@ -11,13 +11,14 @@ internal sealed partial class HarborWorld {
         reflected.Create();reflection.targetTexture=reflected;sea.SetTexture("_HarborReflection",reflected);
     }
     public void Live(bool enabled){camera.enabled=enabled;if(!enabled&&reflection)reflection.enabled=false;}
-    public void Reflect(){
+    float lastReflectionTime=-100;
+    public void Reflect(bool expose=true,int exposure=0,float seconds=-30){
         if(!reflection)return;
-        Vector3 dir=camera.transform.forward;dir.y*=-1;reflection.transform.SetPositionAndRotation(V(Tower.x,-Tower.y,Tower.z),Quaternion.LookRotation(dir,Vector3.up));
+        Vector3 dir=camera.transform.forward;dir.y*=-1;Vector3 at=camera.transform.position;reflection.transform.SetPositionAndRotation(V(at.x,-at.y,at.z),Quaternion.LookRotation(dir,Vector3.up));
         reflection.aspect=camera.aspect;reflection.fieldOfView=camera.fieldOfView;
-        reflection.enabled=Time.frameCount%2==0;
+        reflection.enabled=expose&&(Mathf.Abs(seconds-lastReflectionTime)>.24f||exposure%2==0);
         if(reflection.enabled){
-            Matrix4x4 vp=GL.GetGPUProjectionMatrix(reflection.projectionMatrix,true)*reflection.worldToCameraMatrix;
+            lastReflectionTime=seconds;Matrix4x4 vp=GL.GetGPUProjectionMatrix(reflection.projectionMatrix,true)*reflection.worldToCameraMatrix;
             sea.SetMatrix("_ReflectionVP",vp);sea.SetFloat("_HasReflection",1);
         }
     }
@@ -43,8 +44,8 @@ internal sealed partial class HarborWorld {
     readonly Color redPaint=C("c17045");
     void SetEra(int era){
         if(activeEra==era)return;activeEra=era;bool modern=era==1;
-        if(industry86)industry86.SetActive(modern);if(village46)village46.SetActive(!modern);
+        if(industry86)industry86.SetActive(era!=0);if(village46)village46.SetActive(!modern);
         if(oldDeck)oldDeck.SetActive(!modern);if(modernDeck)modernDeck.SetActive(modern);
-        backdrop.mainTexture=modern||!coast46?coast86:coast46;
+        backdrop.mainTexture=era!=0||!coast46?coast86:coast46;
     }
 }

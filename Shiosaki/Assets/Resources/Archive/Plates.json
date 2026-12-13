@@ -3,12 +3,13 @@
         {
             "key": "WestMole",
             "title": "The west mole",
-            "caption": "A dark back rises behind the passenger ferry. Someone circled the gills in pencil.",
+            "caption": "A dark back rises behind the passenger ferry. The roof of the wheelhouse gives its scale.",
             "time": 12.199999809265137,
             "x": -167.21047973632813,
             "y": 29.5659122467041,
             "fov": 10.199999809265137,
-            "aspect": 1.7777777910232544,
+            "aspect": 1.3714286088943481,
+            "negativeFov": 7.149625301361084,
             "rotation": {
                 "x": 0.009988279081881046,
                 "y": -0.06857754290103912,
@@ -24,7 +25,8 @@
             "x": 13.455945014953613,
             "y": 56.07014465332031,
             "fov": 7.699999809265137,
-            "aspect": 1.7777777910232544,
+            "aspect": 1.3714286088943481,
+            "negativeFov": 5.394139289855957,
             "rotation": {
                 "x": -0.0008806064142845571,
                 "y": 0.005556363146752119,
@@ -40,7 +42,8 @@
             "x": 223.1193389892578,
             "y": 12.854633331298828,
             "fov": 5.0,
-            "aspect": 1.7777777910232544,
+            "aspect": 1.3714286088943481,
+            "negativeFov": 3.5011329650878906,
             "rotation": {
                 "x": 0.01668248325586319,
                 "y": 0.09101465344429016,

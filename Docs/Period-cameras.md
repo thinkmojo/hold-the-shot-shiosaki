@@ -10,4 +10,8 @@
 
 **Look through a witness's lens.** Naphtali Faulkner explains how the 3D camera became the focus of *Umurangi Generation* in Unity, and how observing a disaster informed the idea. Shiosaki gives an overlooked passenger vessel the power to change the lead story and the simulation itself. [Creator interview](https://www.gamedeveloper.com/design/using-photography-to-document-the-end-of-the-world-in-i-umurangi-generation-i-)
 
-The shipped 18 fps press reel, tape tracking response and grading curves are creative choices for these fictional field cameras. The current slice models 1946 and 1986.
+**A camera can change where you stand.** Kodak introduced cartridge-loading Super 8 in 1965, making home movies accessible to a wider group of people. The 1976 Shiosaki operator boards a harbor launch with a compact colour-reversal camera. Boat translation, roll and parallax make this possible witness position play differently from a shore tripod. [Kodak on Super 8](https://www.kodak.com/en/motion/page/super-8-history/)
+
+The three cameras are fictional. The 1946 and 1976 shutters update the world image at 18 fps. The 1986 deck updates at 29.97 fps. Independent viewfinder controls stay responsive between exposures. A 1.37:1 or 4:3 gate sets the part of the wide scouting view that reaches a recovered print. The score, saved crop and sampled 3D evidence use this same gate.
+
+The three 76-second films use a 24 fps delivery clock. An individual exposure sometimes holds across two delivery frames. Their soundtrack is a station mix with Japanese radio, including the sound that arrives after the crane falls. The four-second animated prints exported by players are silent.

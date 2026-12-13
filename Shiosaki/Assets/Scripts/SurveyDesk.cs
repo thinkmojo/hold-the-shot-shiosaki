@@ -29,12 +29,20 @@ public sealed partial class BroadcastGame {
         if(Mathf.Abs(Input.mouseScrollDelta.y)>.001f)study.Zoom(Mathf.Pow(.9f,Input.mouseScrollDelta.y));
         if(spinning)study.Orbit(dt*5.8f,0);
     }
+    void ExportStudy(){
+        if(study==null||study.Count==0)return;
+        string name=allReturns?"Shiosaki-"+Year(record.era)+"-complete-survey.ply":MediaName(record.cards[studyIndex],".ply");
+        try{SaveMedia(study.PointFile(Year(record.era)),name,"application/octet-stream","Survey");}
+        catch(Exception){ExportNotice("The survey could not be saved");}
+    }
     void SurveyRoom(){
         float l=Left,r=Right,w=DeskWidth,h=DeskHeight;Block(new Rect(0,0,w,h),ink);
         Picture(new Rect(0,0,w,h),study.Image,ScaleMode.ScaleToFit);
         Block(new Rect(0,0,w,83),new Color(.026f,.049f,.055f,.96f));Station(l,20);
         Label(l,53,420,23,"DEPTH STUDY   /   SHIOSAKI ARCHIVE",13,mutedText,true);
         Label(w*.5f-180,23,360,37,study.Count.ToString("N0")+" SURFACE RETURNS",16,amber,true,TextAnchor.MiddleCenter);
+        if(Button(new Rect(r-333,17,150,48),"EXPORT PLY",false,false,14))ExportStudy();
+        if(Time.unscaledTime<exportUntil)Label(l,93,430,28,exportMessage,15,amber,true);
         if(Button(new Rect(r-172,17,172,48),"CONTACT SHEET",false,false,14))CloseStudy();
         var c=record.cards[studyIndex];float by=h-92-Foot;
         Block(new Rect(0,by-9,w,h-by+9),new Color(.025f,.046f,.051f,.96f));Rule(l,by-9,r-l,rule);
@@ -52,10 +60,5 @@ public sealed partial class BroadcastGame {
         string path=TapePath(r.era),temp=path+".next";Directory.CreateDirectory(Application.persistentDataPath);
         File.WriteAllText(temp,json);if(File.Exists(path)){string backup=path+".previous";if(File.Exists(backup))File.Delete(backup);File.Move(path,backup);}
         File.Move(temp,path);
-    }
-    string ReadTape(int index){
-        string path=TapePath(index);
-        foreach(string p in new[]{path,path+".next",path+".previous"})if(File.Exists(p))return File.ReadAllText(p);
-        return PlayerPrefs.GetString("shio.tape2."+index,"");
     }
 }

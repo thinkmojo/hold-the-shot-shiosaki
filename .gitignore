@@ -1,0 +1,11 @@
+.DS_Store
+Shiosaki/[Ll]ibrary/
+Shiosaki/[Tt]emp/
+Shiosaki/[Ll]ogs/
+Shiosaki/[Oo]bj/
+Shiosaki/[Uu]serSettings/
+Shiosaki/Builds/
+*.csproj
+*.sln
+*.xcuserstate
+xcuserdata/
