@@ -10,8 +10,8 @@
 <header class="mast"><a class="brand" href="../" aria-label="Back to Shiosaki Field Service"><i aria-hidden="true"><b></b><b></b><b></b></i>SHIOSAKI <em>/</em> FIELD SERVICE</a><nav><a href="../play/">Play the assignment</a></nav></header>
 <main>
 <section class="bench">
-<div class="intro"><p class="eyebrow">THE DARKROOM &nbsp; / &nbsp; 1976</p><h1>The missing<br>exposure.</h1><p>The crane is falling. The clock reads 47 seconds. What did the harbor look like from a camera whose picture was held back?</p>
-<div class="controls"><label for="angle">Camera position</label><select id="angle"><option value="12">Port side · −10 metres</option><option value="14">Starboard side · +10 metres</option></select>
+<div class="intro"><p class="eyebrow">THE DARKROOM &nbsp; / &nbsp; 1976</p><h1>The missing<br> exposure.</h1><p>The crane is falling. The clock reads 47 seconds. What did the harbor look like from a camera whose picture was held back?</p>
+<div class="controls" id="controls"><label for="angle">Camera position</label><select id="angle"><option value="12">Port side · −10 metres</option><option value="14">Starboard side · +10 metres</option></select>
 <span id="method-label">Compare with the original</span><div class="mode" role="group" aria-labelledby="method-label"><button data-mode="prediction" aria-pressed="true">Recovered image</button><button data-mode="stereo-depth" aria-pressed="false">Stereo depth</button></div></div>
 <p class="explain" id="explain">Two neighboring photographs, taken 20 metres apart, supply the missing view. The reconstruction follows corresponding picture details halfway between them.</p></div>
 <figure class="viewer"><div id="wipe"><img id="actual" src="view-12.webp" alt="Recorded view of the suspended crane, ferry and two harbor giants."><img id="estimate" src="view-12-prediction.webp" alt="Optical-flow prediction of the same view."><i id="divider" aria-hidden="true"></i><span class="edge l" id="left-label">RECOVERED</span><span class="edge r">ORIGINAL</span><input id="position" type="range" min="0" max="100" step=".1" value="50" aria-label="Wipe between the recovered view and the original"></div>
