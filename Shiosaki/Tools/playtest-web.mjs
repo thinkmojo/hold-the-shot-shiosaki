@@ -5,19 +5,25 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const [url,output,mode='archive']=process.argv.slice(2);
-if(!url||!output)throw Error('Usage: node playtest-web.mjs GAME_URL OUTPUT_DIR [archive|touch|broadcast|dispatch]');
+if(!url||!output)throw Error('Usage: node playtest-web.mjs GAME_URL OUTPUT_DIR [archive|touch|broadcast|dispatch|relay-take|shore-take|fallback]');
+const offline=process.env.SHIOSAKI_OFFLINE_CHECK==='1', origin=new URL(url).origin;
+const outbound=new Set();
 const mobile=mode==='touch',W=mobile?852:1280,H=mobile?393:720,S=Math.min(W/1200,H/720);
 const guiW=W/S,guiH=H/S,L=36,R=guiW-36,results=[],logs=[],pending=new Map();
 fs.mkdirSync(output,{recursive:true});
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'shiosaki-check-'));
 const exe=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const chrome=spawn(exe,['--headless','--use-angle='+ (process.env.CHROME_ANGLE||'metal'),'--enable-unsafe-swiftshader','--remote-debugging-pipe','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--autoplay-policy=no-user-gesture-required','--user-data-dir='+profile],{stdio:['ignore','ignore','ignore','pipe','pipe']});
+const chrome=spawn(exe,['--headless',...(offline?['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']:[]),...(mode==='fallback'?['--disable-webgl']:[]),'--use-angle='+ (process.env.CHROME_ANGLE||'metal'),'--enable-unsafe-swiftshader','--remote-debugging-pipe','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--autoplay-policy=no-user-gesture-required','--user-data-dir='+profile],{stdio:['ignore','ignore','ignore','pipe','pipe']});
 let sequence=0,session,buffer='';
 chrome.stdio[4].on('data',b=>{
     buffer+=b;let end;
     while((end=buffer.indexOf('\0'))>=0){
         const s=buffer.slice(0,end);buffer=buffer.slice(end+1);if(!s)continue;const m=JSON.parse(s);
         if(pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}
+        else if(offline&&m.method==='Network.requestWillBeSent'){
+            const request=new URL(m.params.request.url);
+            if(['http:','https:'].includes(request.protocol)&&request.origin!==origin)outbound.add(request.origin);
+        }
         else if(m.method==='Runtime.consoleAPICalled'){
             const text=m.params.args.map(a=>a.value||a.description||'').join(' ');
             if(['error','warning'].includes(m.params.type))logs.push(m.params.type+' '+text.slice(0,900));
@@ -93,6 +99,43 @@ async function pinch(){
     for(let i=0;i<8;i++){await sleep(48);await cmd('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center-32-i*4,y,id:1},{x:center+32+i*4,y,id:2}]});}
     await cmd('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 }
+async function aimReport(targetX,targetY,targetFov){
+    let s=await state();
+    if(Math.abs(Math.log(s.fov/targetFov))>.035){
+        const inward=s.fov>targetFov;
+        await press(inward?'e':'q',inward?'KeyE':'KeyQ',inward?69:81,Math.abs(Math.log(s.fov/targetFov))/1.2*1000);
+        await sleep(480);
+    }
+    for(let attempt=0;attempt<4;attempt++){
+        s=await state();const mpp=2*1210*Math.tan(s.fov*Math.PI/360)/H;
+        const dx=(s.pan-targetX)/mpp,dy=(targetY-s.tilt)/mpp;
+        if(Math.abs(dx)+Math.abs(dy)<4)break;
+        await drag(Math.max(-W*.32,Math.min(W*.4,dx)),Math.max(-H*.18,Math.min(H*.22,dy)));
+        await sleep(430);
+    }
+}
+async function recordEdition(relay){
+    await tap(L+126,564);await waitFor(s=>s.room==='Field');const clock=Date.now();
+    await evaluate(`(()=>{
+        const canvas=document.getElementById('unity-canvas'),stream=canvas.captureStream(20),parts=[];
+        const rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:3800000});window.editionRecorder=rec;
+        window.editionReady=new Promise(resolve=>{rec.onstop=async()=>{
+            const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.readAsDataURL(new Blob(parts,{type:rec.mimeType}));
+        }});
+        rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};rec.start(800);return rec.state;
+    })()`);
+    const cue=async(t)=>{await waitFor(s=>s.time>=t,45000);const s=await state();results.push({label:'clock',simulation:s.time,wall:(Date.now()-clock)/1000});};
+    await aimReport(-101,8,7.0);await cue(19.7);
+    if(relay)await tap(R-100,guiH-65);await sleep(400);await note('flag decision');await screen('flag');
+    await cue(29);await aimReport(13.5,43,9.8);await cue(45.95);await tap(R-100,guiH-65);await sleep(250);await note('crane marked');
+    await cue(48.0);await aimReport(-2,9,7.9);await cue(54.2);
+    if(relay)await tap(R-100,guiH-65);
+    await note('ferry after signal');await screen('ferry');
+    await cue(69);await waitFor(s=>s.room==='Contact',15000);await note('edition filed');await screen('headline');
+    await sleep(1300);await evaluate('window.editionRecorder.stop();true');
+    const bytes=await evaluate('window.editionReady');fs.writeFileSync(path.join(output,'field.webm'),Buffer.from(bytes,'base64'));
+}
+
 async function dispatch(){
     await tap(L+135,627);await waitFor(q=>q.room==='Dispatches');await screen('book');
     await tap(L+130,390);await tap(R-145,guiH-65);await waitFor(q=>q.room==='Field'&&q.era===1976);await note('commissioned camera issued');
@@ -120,11 +163,29 @@ async function broadcast(){
 }
 try{
     const t=await cmd('Target.createTarget',{url:'about:blank'});session=(await cmd('Target.attachToTarget',{targetId:t.targetId,flatten:true})).sessionId;
+    if(offline)await cmd('Network.enable');
     await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:path.resolve(output)});
     await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile});
     if(mobile)await cmd('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-    await cmd('Page.navigate',{url});await waitFor(q=>q.room==='Desk',90000);await screen('desk');
-    if(mode==='archive')await archive();else if(mode==='dispatch')await dispatch();else await broadcast();
-    const failures=logs.filter(s=>s.startsWith('error ')||s.startsWith('EXCEPTION')||s.startsWith('dialog '));assert(!failures.length,'Browser errors '+failures.join(' | '));console.log('PASS '+mode);
+    await cmd('Page.navigate',{url});
+    if(mode==='fallback'){
+        let offered=false;
+        for(let i=0;i<100;i++){offered=await evaluate("!!document.querySelector('#fallback:not([hidden])')");if(offered)break;await sleep(200);}
+        assert(offered,'The station did not offer the lightweight player');await screen('fallback-offered');
+        await evaluate("document.getElementById('fallback').click();true");let ready=false;
+        for(let i=0;i<100;i++){ready=await evaluate("!!document.querySelector('#record:not([disabled])')");if(ready)break;await sleep(200);}
+        assert(ready,'The lightweight player did not load');await evaluate("document.getElementById('record').click();true");await sleep(1200);
+        const live=await evaluate("document.getElementById('record').textContent.includes('Pause')");assert(live,'The lightweight camera did not record');
+        results.push({label:'Played without WebGL',live});await screen('lightweight-recording');
+    }else{
+        await waitFor(q=>q.room==='Desk',90000);await screen('desk');
+        if(mode==='relay-take'||mode==='shore-take')await recordEdition(mode==='relay-take');else if(mode==='archive')await archive();else if(mode==='dispatch')await dispatch();else await broadcast();
+        const failures=logs.filter(s=>s.startsWith('error ')||s.startsWith('EXCEPTION')||s.startsWith('dialog '));assert(!failures.length,'Browser errors '+failures.join(' | '));
+    }
+    if(offline){
+        assert(!outbound.size,'Offline distribution requested '+[...outbound].join(', '));
+        results.push({label:'All game requests stayed on the local origin',externalOrigins:[...outbound]});
+    }
+    console.log('PASS '+mode);
 }catch(e){process.exitCode=1;console.error(e.message);await screen('failure').catch(()=>{});}
 finally{fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({results,logs},null,2));chrome.kill();await sleep(350);fs.rmSync(profile,{recursive:true,force:true});}

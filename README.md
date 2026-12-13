@@ -41,6 +41,12 @@ Unity -batchmode -nographics -quit -projectPath "$PWD/Shiosaki" -buildTarget Web
 Unity -batchmode -nographics -quit -projectPath "$PWD/Shiosaki" -buildTarget iOS -executeMethod HarborBuild.IOS -logFile ios-build.log
 ```
 
+## Edit an instant in Unity
+
+Open **Shiosaki → Harbor preview**. Choose **Open harbor in Play Mode**, jump to **Crane**, select the 1976 launch and switch the ferry signal or weather. You can scrub the incident, inspect the real film gate, change the creature scale, and export a JPEG. **Export 27 calibrated views** photographs one frozen moment from a measured grid for stereo or neural-rendering experiments. The editor tool is included on this branch and as a downloadable add-on for the original release tag. [Work through the camera experiment](Docs/Camera-array.md) · [Compare the two hidden views](https://hold-the-shot-shiosaki.seblhomme.chatgpt.site/darkroom/)
+
+![Three 1976 editor exposures at 47 seconds showing the original ferry course, a relayed signal and a crosswind.](Docs/Images/Harbor-preview.jpg)
+
 ## Work on the harbor
 
 | Area | Entry point |

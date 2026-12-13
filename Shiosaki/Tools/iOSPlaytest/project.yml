@@ -11,10 +11,20 @@ targets:
     type: application
     platform: iOS
     sources: [Host]
+    info:
+      path: Host/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Field harness
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).HarnessScene
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.shiosaki.testhost
-        GENERATE_INFOPLIST_FILE: YES
   FieldUITests:
     type: bundle.ui-testing
     platform: iOS
