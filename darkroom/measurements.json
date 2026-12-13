@@ -1,0 +1,28 @@
+[
+  {
+    "target": "images/view-12.png",
+    "input_photographs": [
+      "images/view-11.png",
+      "images/view-13.png"
+    ],
+    "stereo_points": 26627,
+    "evaluation_border_px": 12,
+    "unregistered_blend_psnr_db": 27.35,
+    "fixed_1100m_plane_psnr_db": 27.62,
+    "plane_sweep_psnr_db": 25.91,
+    "optical_flow_psnr_db": 32.52
+  },
+  {
+    "target": "images/view-14.png",
+    "input_photographs": [
+      "images/view-13.png",
+      "images/view-15.png"
+    ],
+    "stereo_points": 26691,
+    "evaluation_border_px": 12,
+    "unregistered_blend_psnr_db": 27.37,
+    "fixed_1100m_plane_psnr_db": 27.6,
+    "plane_sweep_psnr_db": 26.01,
+    "optical_flow_psnr_db": 32.5
+  }
+]
